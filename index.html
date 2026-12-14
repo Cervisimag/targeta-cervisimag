@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Targeta Cervisimag</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#24124a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Targeta">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#24124a;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none}
+.sel{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#170b33;border-radius:12px;padding:4px;width:100%;max-width:760px}
+.sel button{min-height:44px;border:0;border-radius:9px;background:transparent;color:#c9bde8;font:500 16px -apple-system,system-ui,sans-serif;cursor:pointer}
+.sel button[aria-pressed=true]{background:#fff;color:#2b1650;font-weight:700}
+#card{width:100%;max-width:760px;border-radius:12px;box-shadow:0 12px 40px #0008;display:block;cursor:zoom-in}
+.hint{color:#c9bde8;font-size:14px}
+#big{position:fixed;inset:0;background:#fff;display:none;cursor:zoom-out}
+#big.on{display:block}
+#big img{position:absolute;top:50%;left:50%;width:min(96vw,96dvh*1.573);transform:translate(-50%,-50%)}
+@media(orientation:portrait){#big img{width:min(96dvh,96vw*1.573);transform:translate(-50%,-50%) rotate(90deg)}}
+@media(orientation:landscape) and (max-height:500px){.sel,.hint{display:none}#card{width:auto;max-width:100%;max-height:100%}}
+</style>
+</head>
+<body>
+<div class="sel" id="sel"></div>
+<img id="card" alt="Tarjeta de visita">
+<p class="hint">Toca la targeta per fer-la gran</p>
+<div id="big"><img id="bigimg" alt="Tarjeta de visita ampliada"></div>
+<script>
+{
+const P=[['ricard','Ricard'],['gerard','Gerard'],['aura','Aura']];
+const $=id=>document.getElementById(id);
+const sel=$('sel');
+sel.innerHTML=P.map(([id,n])=>`<button type="button" data-id="${id}">${n}</button>`).join('');
+function show(id){
+  if(!P.some(p=>p[0]===id))id='ricard';
+  $('card').src=$('bigimg').src=id+'.png';
+  for(const b of sel.children)b.setAttribute('aria-pressed',b.dataset.id===id);
+  try{localStorage.setItem('targeta',id)}catch(e){}
+}
+sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
+$('card').addEventListener('click',()=>$('big').classList.add('on'));
+$('big').addEventListener('click',()=>$('big').classList.remove('on'));
+let start=new URLSearchParams(location.search).get('p');
+if(!start){try{start=localStorage.getItem('targeta')}catch(e){}}
+show(start);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
