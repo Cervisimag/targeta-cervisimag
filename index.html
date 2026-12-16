@@ -16,8 +16,8 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{background:#24124a;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none}
-.sel{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#170b33;border-radius:12px;padding:4px;width:100%;max-width:760px}
-.sel button{min-height:44px;border:0;border-radius:9px;background:transparent;color:#c9bde8;font:500 16px -apple-system,system-ui,sans-serif;cursor:pointer}
+.sel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#170b33;border-radius:12px;padding:4px;width:100%;max-width:760px}
+.sel button{min-height:44px;padding:0 2px;border:0;border-radius:9px;background:transparent;color:#c9bde8;font:500 clamp(12px,3.6vw,16px) -apple-system,system-ui,sans-serif;cursor:pointer}
 .sel button[aria-pressed=true]{background:#fff;color:#2b1650;font-weight:700}
 #card{width:100%;max-width:760px;border-radius:12px;box-shadow:0 12px 40px #0008;display:block;cursor:zoom-in}
 .hint{color:#c9bde8;font-size:14px}
@@ -35,7 +35,7 @@ body{background:#24124a;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-se
 <div id="big"><img id="bigimg" alt="Tarjeta de visita ampliada"></div>
 <script>
 {
-const P=[['ricard','Ricard'],['gerard','Gerard'],['aura','Aura'],['jordi','Jordi']];
+const P=[['ricard','Ricard'],['gerard','Gerard'],['aura','Aura'],['jordi','Jordi'],['andreu','Andreu']];
 const $=id=>document.getElementById(id);
 const sel=$('sel');
 sel.innerHTML=P.map(([id,n])=>`<button type="button" data-id="${id}">${n}</button>`).join('');
