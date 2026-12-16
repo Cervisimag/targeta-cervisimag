@@ -21,17 +21,20 @@ body{background:#24124a;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-se
 .sel button[aria-pressed=true]{background:#fff;color:#2b1650;font-weight:700}
 #card{width:100%;max-width:760px;border-radius:12px;box-shadow:0 12px 40px #0008;display:block;cursor:zoom-in}
 .hint{color:#c9bde8;font-size:14px}
+.tg{color:#fff;text-decoration:none;font-size:15px;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:12px;background:#ffffff1a;border:1px solid #ffffff30}
+.tg:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #big{position:fixed;inset:0;background:#fff;display:none;cursor:zoom-out}
 #big.on{display:block}
 #big img{position:absolute;top:50%;left:50%;width:min(96vw,96dvh*1.573);transform:translate(-50%,-50%)}
 @media(orientation:portrait){#big img{width:min(96dvh,96vw*1.573);transform:translate(-50%,-50%) rotate(90deg)}}
-@media(orientation:landscape) and (max-height:500px){.sel,.hint{display:none}#card{width:auto;max-width:100%;max-height:100%}}
+@media(orientation:landscape) and (max-height:500px){.sel,.hint,.tg{display:none}#card{width:auto;max-width:100%;max-height:100%}}
 </style>
 </head>
 <body>
 <div class="sel" id="sel"></div>
 <img id="card" alt="Tarjeta de visita">
 <p class="hint">Toca la targeta per fer-la gran</p>
+<a class="tg" href="targeter/">Veure el targeter 3D ›</a>
 <div id="big"><img id="bigimg" alt="Tarjeta de visita ampliada"></div>
 <script>
 {
