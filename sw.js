@@ -1,4 +1,4 @@
-const C = 'targeta-v4';
+const C = 'targeta-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'ricard.png', 'gerard.png', 'aura.png', 'jordi.png', 'andreu.png', 'targeter/', 'targeter/index.html', 'targeter/three.min.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
