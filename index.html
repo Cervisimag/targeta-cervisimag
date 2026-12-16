@@ -1,59 +1,251 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Targeta Cervisimag</title>
+<title>Targeter Cervisimag</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#24124a">
+<meta name="theme-color" content="#1b0f3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Targeta">
+<meta name="apple-mobile-web-app-title" content="Targeter">
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
-body{background:#24124a;color:#fff;font:16px/1.4 -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none}
-.sel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#170b33;border-radius:12px;padding:4px;width:100%;max-width:760px}
-.sel button{min-height:44px;padding:0 2px;border:0;border-radius:9px;background:transparent;color:#c9bde8;font:500 clamp(12px,3.6vw,16px) -apple-system,system-ui,sans-serif;cursor:pointer}
-.sel button[aria-pressed=true]{background:#fff;color:#2b1650;font-weight:700}
-#card{width:100%;max-width:760px;border-radius:12px;box-shadow:0 12px 40px #0008;display:block;cursor:zoom-in}
-.hint{color:#c9bde8;font-size:14px}
-.tg{color:#fff;text-decoration:none;font-size:15px;min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:12px;background:#ffffff1a;border:1px solid #ffffff30}
-.tg:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#big{position:fixed;inset:0;background:#fff;display:none;cursor:zoom-out}
-#big.on{display:block}
-#big img{position:absolute;top:50%;left:50%;width:min(96vw,96dvh*1.573);transform:translate(-50%,-50%)}
-@media(orientation:portrait){#big img{width:min(96dvh,96vw*1.573);transform:translate(-50%,-50%) rotate(90deg)}}
-@media(orientation:landscape) and (max-height:500px){.sel,.hint,.tg{display:none}#card{width:auto;max-width:100%;max-height:100%}}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(120% 90% at 50% 15%,#3a2370 0%,#1b0f3a 60%,#0f0722 100%);color:#fff;font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas.drag{cursor:grabbing}
+#det{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#0f0722;touch-action:manipulation}
+#det.on{display:flex}
+.dh{text-align:center;max-width:960px;width:100%}
+.dh h2{font-size:clamp(18px,4vw,24px);line-height:1.15}
+.dh p{color:#c9bde8;font-size:14px}
+.stage{position:relative;flex:1;min-height:0;width:100%;max-width:1000px}
+.flip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);perspective:1800px;cursor:pointer;aspect-ratio:1573/1000}
+.flip.rot{transform:translate(-50%,-50%) rotate(90deg)}
+.fi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.flip.back .fi{transform:rotateY(180deg)}
+.fi img{position:absolute;inset:0;width:100%;height:100%;border-radius:1.6%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 60px #000b;background:#fff}
+.fi img+img{transform:rotateY(180deg)}
+.dact{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.dact button{min-height:50px;padding:0 22px;border-radius:12px;border:0;font:700 16px -apple-system,system-ui,sans-serif;cursor:pointer;background:#ffffff24;color:#fff}
+.dact button.pri{background:#fff;color:#2b1650;min-width:190px}
+.dact button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ampl{display:none}
+@media(orientation:portrait){#ampl{display:inline-block}}
+#toast{position:fixed;left:50%;bottom:max(90px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#2b1650;padding:10px 16px;border-radius:10px;font-size:15px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div class="sel" id="sel"></div>
-<img id="card" alt="Tarjeta de visita">
-<p class="hint">Toca la targeta per fer-la gran</p>
-<a class="tg" href="targeter/">Veure el targeter 3D ›</a>
-<div id="big"><img id="bigimg" alt="Tarjeta de visita ampliada"></div>
+<div id="det" role="dialog" aria-modal="true" aria-label="Targeta ampliada">
+  <div class="dh"><h2 id="dn"></h2><p id="dr"></p></div>
+  <div class="stage" id="stage"><div class="flip" id="flip"><div class="fi"><img id="dfront" alt="Cara davantera de la targeta"><img id="dback" alt="Cara posterior de la targeta"></div></div></div>
+  <div class="dact">
+    <button type="button" class="pri" id="shr">Compartir contacte</button>
+    <button type="button" id="gir">Girar</button>
+    <button type="button" id="ampl">Ampliar</button>
+    <button type="button" id="tanca">Tancar</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="three.min.js"></script>
 <script>
 {
-const P=[['ricard','Ricard'],['gerard','Gerard'],['aura','Aura'],['jordi','Jordi'],['andreu','Andreu']];
+const W=3.146,H=2,T=0.014;
+const CO='Cervisimag';
+const DATA=[
+ {id:'ricard',first:'Ricard',last:'Goya Solà',role:'Tecnico comercial',vt:'Técnico comercial',tel:'627 221 748',mail:'ricard@cervisimag.com'},
+ {id:'gerard',first:'Gerard',last:'Bergalló Martí',role:'Tecnico comercial',vt:'Técnico comercial',tel:'647 467 617',mail:'gerard@cervisimag.com'},
+ {id:'aura',first:'Aura',last:'Solé Solé',role:'Tecnico comercial',vt:'Técnico comercial',tel:'621 191 215',mail:'aura@cervisimag.com'},
+ {id:'jordi',first:'Jordi',last:'Garcia Freixas',role:'CEO · Director Comercial',vt:'CEO de Cervisimag · Director Comercial',tel:'670 420 238',mail:'jordi@cervisimag.com'},
+ {id:'andreu',first:'Andreu',last:'Garcia Freixas',role:'COO · Cap de Taller',vt:'COO de Cervisimag · Cap de Taller',tel:'615 047 329',mail:'andreu@cervisimag.com'}
+];
+DATA.forEach(d=>d.name=d.first+' '+d.last);
 const $=id=>document.getElementById(id);
-const sel=$('sel');
-sel.innerHTML=P.map(([id,n])=>`<button type="button" data-id="${id}">${n}</button>`).join('');
-function show(id){
-  if(!P.some(p=>p[0]===id))id='ricard';
-  $('card').src=$('bigimg').src=id+'.png';
-  for(const b of sel.children)b.setAttribute('aria-pressed',b.dataset.id===id);
-  try{localStorage.setItem('targeta',id)}catch(e){}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* escena */
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,.1,100);
+S.add(new THREE.HemisphereLight(0xffffff,0x3a2370,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.85);
+sun.position.set(3,7,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:8,bottom:-8,near:1,far:30});
+sun.shadow.bias=-0.0004;S.add(sun);
+
+/* targeter (safata) */
+const plastic=new THREE.MeshStandardMaterial({color:0x2b1650,roughness:.42,metalness:.12});
+function box(w,h,d,x,y,z,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||plastic);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;S.add(m);return m}
+box(17,.2,2.7,0,-1.4,-.3);         // base
+box(17,1.9,.16,0,-.45,-1.65);      // paret del darrere
+box(17,.62,.14,0,-1.0,.78);        // paret del davant
+box(.16,1.9,2.8,-8.5,-.45,-.3);    // laterals
+box(.16,1.9,2.8,8.5,-.45,-.3);
+const desk=new THREE.Mesh(new THREE.PlaneGeometry(80,40),new THREE.MeshStandardMaterial({color:0x0d061f,roughness:1}));
+desk.rotation.x=-Math.PI/2;desk.position.y=-1.5;desk.receiveShadow=true;S.add(desk);
+
+/* dors de la targeta (marcador de posició fins que hi hagi l'escaneig real) */
+const bc=document.createElement('canvas');bc.width=1573;bc.height=1000;
+const bx=bc.getContext('2d');
+bx.fillStyle='#2b1650';bx.fillRect(0,0,1573,1000);
+bx.fillStyle='#ffffff';bx.beginPath();bx.roundRect(586,250,400,400,60);bx.fill();
+bx.fillStyle='#c9bde8';bx.font='500 40px sans-serif';bx.textAlign='center';
+bx.fillText('Cara de darrere de la targeta',786,760);
+const backTex=new THREE.CanvasTexture(bc);backTex.encoding=THREE.sRGBEncoding;
+const ic=new Image();ic.onload=()=>{bx.drawImage(ic,606,270,360,360);backTex.needsUpdate=true};ic.src='icon-192.png';
+
+/* targetes */
+const geo=new THREE.BoxGeometry(W,H,T);
+const aniso=R.capabilities.getMaxAnisotropy();
+const cards=DATA.slice().sort((a,b)=>a.name.localeCompare(b.name,'ca')).map((d,i)=>{
+  const edge=new THREE.MeshStandardMaterial({color:0xf2efe8,roughness:.8});
+  const front=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.62});
+  const back=new THREE.MeshStandardMaterial({map:backTex,roughness:.62});
+  const m=new THREE.Mesh(geo,[edge,edge,edge,edge,front,back]);
+  m.castShadow=m.receiveShadow=true;m.position.set(0,-3.2,0);m.visible=false;S.add(m);
+  new THREE.TextureLoader().load(d.id+'.png',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=aniso;front.map=t;front.color.set(0xffffff);front.needsUpdate=true});
+  return {d,m,i,x:0,y:-3.2,z:0,ry:0};
+});
+const N=cards.length;
+
+/* estat: comença a l'última targeta oberta (o a la indicada amb ?p=nom) */
+let startId=new URLSearchParams(location.search).get('p');
+if(!startId){try{startId=localStorage.getItem('targeter')}catch(e){}}
+const si=Math.max(0,cards.findIndex(c=>c.d.id===startId));
+let fTarget=si,fCur=reduce?si:si+2.4;
+const go=i=>{fTarget=clamp(i,0,N-1)};
+const current=()=>cards[clamp(Math.round(fTarget),0,N-1)];
+
+/* animació */
+let last=performance.now(),px=0,py=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const a=1-Math.exp(-dt*(reduce?80:7)),b=1-Math.exp(-dt*(reduce?80:13));
+  fCur+=(fTarget-fCur)*a;
+  for(const c of cards){
+    const d=c.i-fCur,t=clamp(d,-1,1),at=Math.abs(t);
+    const tx=d*.42+t*1.9,ty=-.25+(1-at)*.72,tz=-.3-Math.abs(d)*.06+(1-at)*1.3,tr=-t*1.05;
+    c.x+=(tx-c.x)*b;c.y+=(ty-c.y)*b;c.z+=(tz-c.z)*b;c.ry+=(tr-c.ry)*b;
+    c.m.position.set(c.x,c.y,c.z);
+    c.m.rotation.set(-.06,c.ry,0);
+    c.m.visible=c.y>-3.1;
+  }
+  const bx0=cam.position.x,by0=cam.position.y;
+  const k=1-Math.exp(-dt*4);cam.position.x+=(px*.9-bx0)*k;cam.position.y+=(1.8-py*.5-by0)*k;
+  cam.lookAt(0,.2,0);
+  R.render(S,cam);
+  requestAnimationFrame(frame);
 }
-sel.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
-$('card').addEventListener('click',()=>$('big').classList.add('on'));
-$('big').addEventListener('click',()=>$('big').classList.remove('on'));
-let start=new URLSearchParams(location.search).get('p');
-if(!start){try{start=localStorage.getItem('targeta')}catch(e){}}
-show(start);
+function resize(){
+  const w=innerWidth,h=innerHeight,asp=w/h;
+  R.setSize(w,h,false);cam.aspect=asp;
+  if(!cam.position.y)cam.position.y=1.8;
+  cam.position.z=Math.max(10.2,1+5.4/(.63*asp));cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+/* interacció: arrossegar, roda, fletxes; tocar qualsevol targeta l'obre gran */
+const cv=R.domElement,ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+let down=null;
+function pick(e){
+  const r=cv.getBoundingClientRect();
+  mv.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mv,cam);
+  const hits=ray.intersectObjects(cards.filter(c=>c.m.visible).map(c=>c.m));
+  return hits.length?cards.find(c=>c.m===hits[0].object):null;
+}
+cv.addEventListener('pointerdown',e=>{if(detOpen)return;down={x:e.clientX,f:fTarget,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5}
+  if(!down)return;
+  const dx=e.clientX-down.x;
+  if(Math.abs(dx)>6){down.moved=true;cv.classList.add('drag')}
+  if(down.moved)fTarget=clamp(down.f-dx/Math.max(90,innerWidth*.1),0,N-1);
+});
+cv.addEventListener('pointerup',e=>{
+  cv.classList.remove('drag');
+  if(!down)return;
+  if(down.moved)fTarget=clamp(Math.round(fTarget),0,N-1);
+  else{const c=pick(e);if(c){go(c.i);openDet(c)}}
+  down=null;
+});
+cv.addEventListener('pointercancel',()=>{down=null;cv.classList.remove('drag')});
+let wheelT=0;
+addEventListener('wheel',e=>{
+  if(detOpen)return;
+  const n=performance.now();if(n-wheelT<140)return;wheelT=n;
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  if(Math.abs(d)>2)go(Math.round(fTarget)+(d>0?1:-1));
+},{passive:true});
+addEventListener('keydown',e=>{
+  if(detOpen){if(e.key==='Escape')closeDet();return}
+  const k=e.key;
+  if(k==='ArrowRight'||k==='ArrowDown')go(Math.round(fTarget)+1);
+  else if(k==='ArrowLeft'||k==='ArrowUp')go(Math.round(fTarget)-1);
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);
+  else if(k===' '||k==='Enter'){e.preventDefault();openDet(current())}
+});
+
+/* vista gran */
+let detOpen=false,detCard=null,rot=false;
+const det=$('det'),flipEl=$('flip');
+function sizeDet(){
+  const st=$('stage'),sw=st.clientWidth,sh=st.clientHeight,k=1573/1000;
+  flipEl.style.width=(rot?Math.min(sh,sw*k):Math.min(sw,sh*k))+'px';
+  flipEl.classList.toggle('rot',rot);
+}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function openDet(c){
+  detCard=c;detOpen=true;rot=false;$('ampl').textContent='Ampliar';
+  $('dn').textContent=c.d.name;$('dr').textContent=c.d.role+' · '+CO;
+  $('dfront').src=c.d.id+'.png';$('dback').src=bc.toDataURL('image/png');
+  flipEl.classList.remove('back');
+  det.classList.add('on');sizeDet();$('shr').focus({preventScroll:true});
+  try{localStorage.setItem('targeter',c.d.id)}catch(e){}
+}
+function closeDet(){detOpen=false;det.classList.remove('on')}
+
+/* compartir: un fitxer .vcf que en obrir-lo s'afegeix als contactes */
+function vcard(d){
+  return ['BEGIN:VCARD','VERSION:3.0',
+    'N:'+d.last+';'+d.first+';;;','FN:'+d.name,'ORG:'+CO,'TITLE:'+d.vt,
+    'TEL;TYPE=CELL:+34'+d.tel.replace(/\s/g,''),'TEL;TYPE=WORK:+34973530418',
+    'EMAIL;TYPE=WORK:'+d.mail,
+    'ADR;TYPE=WORK:;;Av. Pol. Industrial\\, 22;Cervera;Lleida;25200;España',
+    'END:VCARD'].join('\r\n')+'\r\n';
+}
+async function share(){
+  const c=detCard;if(!c)return;
+  const name=c.d.name.replace(/[\\/:*?"<>|]/g,'')+'.vcf';
+  const f=new File([vcard(c.d)],name,{type:'text/vcard'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Contacte de '+c.d.name});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  toast('Contacte descarregat: obre\'l per afegir-lo als contactes');
+}
+flipEl.addEventListener('click',()=>flipEl.classList.toggle('back'));
+$('gir').addEventListener('click',()=>flipEl.classList.toggle('back'));
+$('ampl').addEventListener('click',()=>{rot=!rot;$('ampl').textContent=rot?'Normal':'Ampliar';sizeDet()});
+$('tanca').addEventListener('click',closeDet);
+$('shr').addEventListener('click',share);
+det.addEventListener('click',e=>{if(e.target===det||e.target===$('stage'))closeDet()});
+addEventListener('resize',()=>{if(detOpen)sizeDet()});
+addEventListener('orientationchange',()=>{rot=false;$('ampl').textContent='Ampliar';setTimeout(()=>detOpen&&sizeDet(),250)});
+
+window.__t={open:()=>openDet(current()),go,vcard,get f(){return fCur}};
+requestAnimationFrame(frame);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

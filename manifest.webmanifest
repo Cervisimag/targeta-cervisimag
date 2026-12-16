@@ -1,14 +1,29 @@
 {
-  "name": "Targeta Cervisimag",
-  "short_name": "Targeta",
+  "name": "Targeter Cervisimag",
+  "short_name": "Targeter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#24124a",
-  "theme_color": "#24124a",
+  "background_color": "#1b0f3a",
+  "theme_color": "#1b0f3a",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
